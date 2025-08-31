@@ -1,0 +1,63 @@
+# ---- MODEL -------------------------------------------------
+base_model: google/gemma-3-4b-it          # same checkpoint
+adapter: lora                                # LoRA without quantization
+load_in_4bit: false
+torch_dtype: bfloat16                        # explicitly load in BF16
+# quantization_config:                       # commented out - no quantization
+#   bnb_4bit_use_double_quant: true
+#   bnb_4bit_quant_type: nf4
+#   bnb_4bit_compute_dtype: bfloat16            # falls back to fp16 if bf16 unsupported
+lora_qkv_kernel: false        # ← this is the one that matters
+lora_o_kernel:   false
+lora_mlp_kernel: false        # optional, but keeps the log quiet
+nlora_q_kernel: false
+nlora_k_kernel: false
+nlora_v_kernel: false
+nlora_o_kernel: false
+
+# ---- LoRA --------------------------------------------------
+lora_r: 8
+lora_alpha: 8
+lora_dropout: 0.0
+# Mirror "finetune_attention_modules = False" – patch only FFN layers
+lora_target_modules:
+  - gate_proj
+  - up_proj
+  - down_proj
+  - linear_1
+  - linear_2        # omit q_proj / k_proj / v_proj / o_proj
+
+# ---- DATASET ----------------------------------------------
+chat_template: gemma3
+datasets:
+  - path: /home/ubuntu/fi-slm/axo3/train_data_variations_p/explanation_assistant/fagi_train_toxicity_200.jsonl  # same file you used in Unsloth
+    type: chat_template                             # <-- not "text"
+    conversation_key: messages                 # (default is already "messages")
+    
+val_set_size: 0                               # no held-out split
+max_seq_len: 2048
+
+# ---- TRAINING HYPER-PARAMETERS -----------------------------
+train_batch_size: 128                           # per-GPU micro-batch
+micro_batch_size: 1 
+gradient_accumulation_steps: 4
+# max_steps: 30
+num_epochs: 3
+learning_rate: 2.0e-4
+weight_decay: 0.01
+warmup_steps: 5
+optimizer: adamw_torch                         # use standard PyTorch AdamW (no 8bit)
+seed: 3407
+logging_steps: 1
+gradient_checkpointing: true                  # same effect as Unsloth GP-ckpt
+
+save_strategy: "epoch"                        # Save checkpoint after each epoch
+
+
+# ---- MULTI-GPU / DEEPSPEED -------------------------------
+deepspeed: deepspeed_configs/zero2.json        # see next section
+bf16: true                                     # flip to false on pure-fp16 cards
+
+# ---- OUTPUT -----------------------------------------------
+output_dir: ./outputs/gemma
+save_total_limit: 2

@@ -1,0 +1,20 @@
+axo3/outputs/
+unsloth_compiled_cache/
+last_run_prepared/
+.env
+generation/generation_details.txt
+axo3/test.py
+axo3/train_data_variations/checkpoints/
+models/
+axo3/experiments (delete later)
+axo3/test_results/
+axo3/test_results_vllm/
+axo3/test_results_vllm_prod/
+kar/
+generation/generation.py
+.cz.toml
+images/
+traverse_files.ipynb
+subset_dump.txt
+temp/
+images/

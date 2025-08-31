@@ -1,0 +1,10 @@
+{
+    "bucket": "futureagi-eval-benchmarking",
+    "base_prefix": "protect",
+    "dry_run": false,
+    "max_workers": 32,
+    "items": [
+      { "type": "prefix",   "src": "datasets", "dest": "/home/ubuntu/fi-slm/datasets" }
+    ]
+  }
+  

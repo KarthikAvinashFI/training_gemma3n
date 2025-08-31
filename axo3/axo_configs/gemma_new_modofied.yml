@@ -1,0 +1,62 @@
+# ---- MODEL -------------------------------------------------
+base_model: google/gemma-3n-E4B-it
+processor_type: AutoProcessor
+
+skip_prepare_dataset: true
+remove_unused_columns: false
+sample_packing: false
+
+# --- NEW END ---------
+
+adapter: lora
+load_in_4bit: false
+torch_dtype: bfloat16
+
+lora_qkv_kernel: false
+lora_o_kernel:   false
+lora_mlp_kernel: false
+nlora_q_kernel: false
+nlora_k_kernel: false
+nlora_v_kernel: false
+nlora_o_kernel: false
+
+# ---- LoRA --------------------------------------------------
+lora_r: 8
+lora_alpha: 8
+lora_dropout: 0.0
+lora_target_modules: 'model.language_model.layers.[\d]+.(mlp|self_attn).(up|down|gate|q|k|v|o)_proj'
+
+# ---- DATASET ----------------------------------------------
+chat_template: gemma3n
+eot_tokens:
+  - <end_of_turn>
+datasets:
+  - path: "/home/ubuntu/fi-slm/train_data_variations/explanation_assistant/fagi_train_toxicity_new.jsonl"
+    type: chat_template
+    conversation_key: messages
+    message_property_mappings:
+      role: from
+      content: value
+
+val_set_size: 0.05
+max_seq_len: 8192
+sequence_len: 8192
+
+# ---- TRAINING HYPER-PARAMETERS -----------------------------
+train_batch_size: 128
+micro_batch_size: 1
+gradient_accumulation_steps: 4
+num_epochs: 3
+learning_rate: 2.0e-4
+weight_decay: 0.01
+warmup_steps: 5
+optimizer: adamw_torch
+logging_steps: 1
+gradient_checkpointing: true
+
+save_strategy: "no"
+evaluation_strategy: "epoch"
+
+dataset_prepared_path: /home/ubuntu/fi-slm/a1/last_run_prepared_main_exp
+output_dir: /home/ubuntu/fi-slm/a1/outputs/gemma_both_asst
+save_total_limit: 2
